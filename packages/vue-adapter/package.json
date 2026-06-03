@@ -1,6 +1,6 @@
 {
   "name": "@ecss/vue-adapter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS Vue adapter — generates Vue 3 components from ECSS blocks.",
   "keywords": [
     "adapter",

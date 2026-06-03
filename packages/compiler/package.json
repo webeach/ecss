@@ -1,6 +1,6 @@
 {
   "name": "@ecss/compiler",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS compiler — converts ECSS source to CSS, JS bindings and TypeScript declarations.",
   "keywords": [
     "ast",

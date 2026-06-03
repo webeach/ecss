@@ -1,0 +1,223 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+# One release at a time; never cancel a publish mid-flight.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Lint + test (reusable ci.yml). build-parser and publish depend on this, so
+  # a release never publishes unless CI is green.
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  # Phase 1 — versioning.
+  # Pending changesets → open/update the "version packages" PR and stop.
+  # No changesets → the version PR was just merged → this is a release, so the
+  # build & publish phases below run.
+  version:
+    name: Version
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      is_release: ${{ steps.check.outputs.is_release }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Detect release
+        id: check
+        run: |
+          count=$(ls .changeset/*.md 2>/dev/null | grep -v 'README.md' | wc -l | tr -d ' ')
+          if [ "$count" -gt 0 ]; then
+            echo "Pending changesets → opening/updating the version PR."
+            echo "is_release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No pending changesets → release run."
+            echo "is_release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open or update the version PR
+        if: steps.check.outputs.is_release == 'false'
+        uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          commit: "chore: version packages"
+          title: "chore: version packages"
+        env:
+          # PAT — the built-in GITHUB_TOKEN can't create PRs on a private repo.
+          GITHUB_TOKEN: ${{ secrets.WEBEACH_GITHUB_RELEASE_TOKEN }}
+
+  # Phase 2 — build the native parser for every platform (release only).
+  build-parser:
+    name: Build parser (${{ matrix.settings.target }})
+    needs: [ci, version]
+    if: needs.version.outputs.is_release == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        settings:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: macos-14
+            target: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: ubuntu-latest
+            target: wasm32-wasip1-threads
+    runs-on: ${{ matrix.settings.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.settings.target }}
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.settings.target }}
+          workspaces: packages/parser
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build
+        working-directory: packages/parser
+        run: pnpm napi build --platform --release --output-dir dist --target ${{ matrix.settings.target }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bindings-${{ matrix.settings.target }}
+          path: |
+            packages/parser/dist/*.node
+            packages/parser/dist/*.wasm
+            packages/parser/dist/*.wasi.cjs
+            packages/parser/dist/*.wasi-browser.js
+            packages/parser/dist/wasi-worker.mjs
+            packages/parser/dist/wasi-worker-browser.mjs
+            packages/parser/dist/browser.js
+          if-no-files-found: error
+
+      - name: Upload JS bindings
+        if: matrix.settings.target == 'x86_64-unknown-linux-gnu'
+        uses: actions/upload-artifact@v4
+        with:
+          name: js-bindings
+          path: |
+            packages/parser/dist/index.js
+            packages/parser/dist/index.d.ts
+          if-no-files-found: error
+
+  # Phase 3 — publish everything, in order, in a single job (no race, no waiting):
+  #   parser platform packages → main @ecss/parser → the JS packages.
+  publish:
+    name: Publish
+    needs: [ci, version, build-parser]
+    if: needs.version.outputs.is_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Download parser binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bindings-*
+          path: packages/parser/artifacts
+
+      - name: Assemble parser package
+        working-directory: packages/parser
+        run: |
+          pnpm napi create-npm-dirs
+          pnpm napi artifacts --build-output-dir artifacts/bindings-wasm32-wasip1-threads
+
+      - name: Download JS bindings
+        uses: actions/download-artifact@v4
+        with:
+          name: js-bindings
+          path: packages/parser/dist
+
+      - name: Generate parser ESM wrapper
+        working-directory: packages/parser
+        run: node scripts/gen-esm.mjs
+
+      # Build the JS packages against the assembled parser dist. Use pnpm -r
+      # (not turbo) and exclude the parser: turbo would force `parser#build`
+      # via `^build`, re-running `napi build` and clobbering the dist we just
+      # assembled from the matrix artifacts. pnpm -r only orders, never forces.
+      - name: Build JS packages
+        run: pnpm --filter='!@ecss/parser' -r run build
+
+      - name: Setup npm auth
+        run: echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> ~/.npmrc
+        env:
+          NPM_TOKEN: ${{ secrets.WEBEACH_NPM_PUBLISH_TOKEN }}
+
+      - name: Publish parser platform packages
+        working-directory: packages/parser
+        run: pnpm napi pre-publish --no-gh-release -t npm
+
+      # changeset publish publishes the main parser (dist assembled above) AND
+      # the JS packages in one pass. Platform packages are already live (napi
+      # pre-publish) and napi synced the parser's optionalDependencies, so its
+      # binaries resolve. Publishing the parser here — not via a separate
+      # `npm publish` — avoids a double publish: npm's read-after-write lag
+      # would otherwise make changeset re-attempt the just-published parser and
+      # fail with E403.
+      - name: Publish packages
+        run: pnpm changeset publish

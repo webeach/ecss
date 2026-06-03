@@ -1,0 +1,34 @@
+{
+  "name": "@ecss/docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ECSS documentation — source of the ecss.webea.ch site, built with VitePress.",
+  "keywords": [
+    "css",
+    "docs",
+    "documentation",
+    "ecss"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "vitepress build",
+    "dev": "vitepress dev --port 8190",
+    "preview": "vitepress preview --port 8190",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "vitepress": "^1.6.3",
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": "^10"
+  }
+}

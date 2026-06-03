@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": [".vitepress/**/*.ts"],
+  "exclude": [".vitepress/dist", ".vitepress/cache", "node_modules"]
+}

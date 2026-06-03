@@ -1,0 +1,14 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+# Centralised dev-tooling versions — bump in one place, every package
+# references them via `"<dep>": "catalog:"`. Outliers stay inline:
+# apps/docs keeps its own `typescript` major.
+catalog:
+  "@types/node": ^25.6.0
+  oxfmt: ^0.52.0
+  oxlint: ^1.67.0
+  tsup: ^8
+  typescript: ^5.9.3
+  vitest: ^4.1.4

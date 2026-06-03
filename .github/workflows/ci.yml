@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  # Called by release.yml on push to main, so the publish is gated on CI.
+  workflow_call:
+
+jobs:
+  commitlint:
+    name: Commit Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: wagoid/commitlint-github-action@v6
+        with:
+          configFile: .commitlintrc.json
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/parser
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Lint (turbo)
+        run: pnpm turbo run lint fmt:check
+
+      - name: Lint Rust (clippy)
+        run: pnpm turbo run lint:rs --filter=@ecss/parser
+
+      - name: Format check Rust (rustfmt)
+        run: pnpm turbo run fmt:rs:check --filter=@ecss/parser
+
+  test:
+    name: Test
+    needs: [commitlint, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/parser
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build parser (debug)
+        run: pnpm turbo run build:debug --filter=@ecss/parser
+
+      - name: Build remaining packages
+        run: pnpm turbo run build --filter=!@ecss/parser
+
+      - name: Type check
+        run: pnpm turbo run typecheck
+
+      - name: Run tests
+        run: pnpm turbo run test

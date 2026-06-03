@@ -1,0 +1,78 @@
+{
+  "name": "@ecss/vite-plugin",
+  "version": "0.1.0",
+  "description": "ECSS Vite plugin — transforms .ecss files into CSS + JS with HMR support.",
+  "keywords": [
+    "css",
+    "ecss",
+    "plugin",
+    "vite",
+    "vite-plugin"
+  ],
+  "homepage": "https://ecss.webea.ch",
+  "bugs": {
+    "url": "https://github.com/webeach/ecss/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Ruslan Martynov",
+    "email": "github@webea.ch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webeach/ecss",
+    "directory": "packages/vite-plugin"
+  },
+  "files": [
+    "dist",
+    "client.d.ts"
+  ],
+  "type": "module",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@ecss/compiler": "workspace:^",
+    "@ecss/config": "workspace:^",
+    "@ecss/parser": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "^0.27.0",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "tsup": "catalog:",
+    "typescript": "catalog:",
+    "vite": "^8.0.8",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": "^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": "^10"
+  }
+}

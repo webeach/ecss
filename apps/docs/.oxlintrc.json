@@ -1,0 +1,4 @@
+{
+  "extends": ["../../.oxlintrc.json"],
+  "ignorePatterns": ["dist", ".vitepress/cache", ".vitepress/dist"]
+}

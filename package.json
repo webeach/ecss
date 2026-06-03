@@ -1,0 +1,65 @@
+{
+  "name": "ecss",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Extended CSS — a typed, component-oriented CSS superset that compiles .ecss files to plain CSS plus framework components. Monorepo for the @ecss/* toolchain.",
+  "keywords": [
+    "components",
+    "css",
+    "ecss",
+    "extended-css",
+    "preprocessor",
+    "typescript"
+  ],
+  "homepage": "https://ecss.webea.ch",
+  "bugs": {
+    "url": "https://github.com/webeach/ecss/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Ruslan Martynov",
+    "email": "github@webea.ch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webeach/ecss"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "fmt": "turbo run fmt",
+    "fmt:check": "turbo run fmt:check",
+    "typecheck": "turbo run typecheck",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "turbo run build && changeset publish",
+    "prepare": "is-ci || husky"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2",
+    "@commitlint/cli": "^20",
+    "@commitlint/config-conventional": "^20",
+    "husky": "^9",
+    "is-ci": "^4",
+    "lint-staged": "^16",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "turbo": "^2"
+  },
+  "lint-staged": {
+    "**/*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}": [
+      "pnpm exec oxlint --fix",
+      "pnpm exec oxfmt"
+    ],
+    "**/*.{json,md,mdc,mdx}": [
+      "pnpm exec oxfmt"
+    ]
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": "^10"
+  },
+  "packageManager": "pnpm@10.9.0"
+}

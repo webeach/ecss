@@ -1,6 +1,6 @@
 {
   "name": "@ecss/language-service",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS language service — diagnostics, completions, hover, definition, references and symbols for .ecss files.",
   "keywords": [
     "ecss",

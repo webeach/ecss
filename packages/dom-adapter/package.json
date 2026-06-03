@@ -1,6 +1,6 @@
 {
   "name": "@ecss/dom-adapter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS DOM adapter — vanilla JS/TS components wrapping ECSS blocks via the native DOM API.",
   "keywords": [
     "adapter",

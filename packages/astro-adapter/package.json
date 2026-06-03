@@ -1,6 +1,6 @@
 {
   "name": "@ecss/astro-adapter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS Astro adapter — generates Astro components from ECSS blocks.",
   "keywords": [
     "adapter",

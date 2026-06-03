@@ -1,6 +1,6 @@
 {
   "name": "@ecss/svelte-adapter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS Svelte adapter — generates Svelte 4/5 components from ECSS blocks.",
   "keywords": [
     "adapter",

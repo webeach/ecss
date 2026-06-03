@@ -1,6 +1,6 @@
 {
   "name": "@ecss/solid-adapter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS Solid adapter — generates SolidJS components from ECSS blocks.",
   "keywords": [
     "adapter",

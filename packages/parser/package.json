@@ -1,6 +1,6 @@
 {
   "name": "@ecss/parser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS parser — high-performance parser written in Rust (napi-rs); parses ECSS source into an AST.",
   "keywords": [
     "ast",

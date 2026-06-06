@@ -1,6 +1,6 @@
 {
   "name": "@ecss/grammar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ECSS TextMate grammar — syntax-highlighting rules for .ecss files, shared by the VS Code extension and the docs site.",
   "keywords": [
     "ecss",

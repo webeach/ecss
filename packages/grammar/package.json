@@ -1,0 +1,42 @@
+{
+  "name": "@ecss/grammar",
+  "version": "0.1.0",
+  "description": "ECSS TextMate grammar — syntax-highlighting rules for .ecss files, shared by the VS Code extension and the docs site.",
+  "keywords": [
+    "ecss",
+    "grammar",
+    "highlighting",
+    "syntax",
+    "textmate",
+    "tmlanguage"
+  ],
+  "homepage": "https://ecss.webea.ch",
+  "bugs": {
+    "url": "https://github.com/webeach/ecss/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Ruslan Martynov",
+    "email": "github@webea.ch"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webeach/ecss",
+    "directory": "packages/grammar"
+  },
+  "files": [
+    "ecss.tmLanguage.json"
+  ],
+  "exports": {
+    ".": "./ecss.tmLanguage.json",
+    "./ecss.tmLanguage.json": "./ecss.tmLanguage.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "scripts": {
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
+  }
+}

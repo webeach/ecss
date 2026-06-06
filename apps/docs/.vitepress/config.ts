@@ -1,14 +1,5 @@
+import ecssGrammar from '@ecss/grammar' with { type: 'json' };
 import { defineConfig } from 'vitepress';
-
-import { readFileSync } from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const ecssGrammar = JSON.parse(
-  readFileSync(path.resolve(__dirname, './ecss.tmLanguage.json'), 'utf-8'),
-);
 
 const enSidebar = [
   {

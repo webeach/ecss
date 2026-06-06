@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@ecss/grammar": "workspace:^",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "typescript": "catalog:",

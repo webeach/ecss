@@ -59,6 +59,9 @@ importers:
 
   apps/docs:
     devDependencies:
+      '@ecss/grammar':
+        specifier: workspace:^
+        version: link:../../packages/grammar
       oxfmt:
         specifier: 'catalog:'
         version: 0.52.0(svelte@5.55.9)
@@ -184,6 +187,8 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.4(@types/node@25.6.0)(jsdom@26.1.0)(vite@8.0.8(@types/node@25.6.0)(esbuild@0.28.0)(jiti@2.6.1)(yaml@2.8.3))
+
+  packages/grammar: {}
 
   packages/language-service:
     dependencies:
